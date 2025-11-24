@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Oceanic Marketing - Interview Form</title>
+  <style>
+    body{font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f3f7fb; color:#0b2545; padding:24px;}
+    .container{max-width:760px;margin:20px auto;background:white;padding:20px;border-radius:8px;box-shadow:0 6px 22px rgba(11,37,69,0.06);}
+    h1{margin-top:0;font-size:1.6rem;color:#003a63;}
+    label{display:block;margin:12px 0 6px;font-weight:600;}
+    input[type="text"], input[type="email"], input[type="tel"], textarea{width:100%;padding:10px;border:1px solid #d7e1ee;border-radius:6px;font-size:0.95rem;}
+    textarea{min-height:100px;resize:vertical;}
+    .small{font-size:0.88rem;color:#556b86;}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .full{grid-column:1/-1;}
+    .actions{display:flex;gap:12px;align-items:center;margin-top:16px;}
+    button{background:#0077b6;color:white;border:none;padding:10px 14px;border-radius:6px;font-weight:700;cursor:pointer;}
+    button.secondary{background:#e6eef8;color:#003a63;}
+    .note{font-size:0.9rem;color:#46637e;margin-top:8px;}
+    .success{background:#e6fbf1;border-left:4px solid #07b76a;padding:10px;margin-top:12px;border-radius:4px;display:none;}
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="formTitle">
+    <h1 id="formTitle">Oceanic Marketing — Candidate Interview Form</h1>
+    <p class="small">Please answer the questions below and upload your CV. Fields marked with * are required.</p>
+
+    <!-- NOTE: Replace the action URL with your Formspree endpoint or server endpoint to receive submissions -->
+    <form id="interviewForm" action="https://formspree.io/f/yourFormID" method="POST" enctype="multipart/form-data" novalidate>
+      <div class="row">
+        <div>
+          <label for="fullName">Full name *</label>
+          <input id="fullName" name="fullName" type="text" required placeholder="e.g., Anjali Sharma" />
+        </div>
+        <div>
+          <label for="email">Email address *</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel" placeholder="+91 98XXXXXXXX" />
+        </div>
+        <div>
+          <label for="position">Position applied for</label>
+          <input id="position" name="position" type="text" placeholder="e.g., Digital Marketing Executive" />
+        </div>
+      </div>
+
+      <label for="q1">1) Tell us about a marketing campaign you led (or contributed to) — objectives, actions, and measurable results. *</label>
+      <textarea id="q1" name="q1" required placeholder="Briefly describe the campaign, your role, and the outcome."></textarea>
+
+      <label for="q2">2) How do you approach target audience research and segmentation? Provide an example of tools or methods you use. *</label>
+      <textarea id="q2" name="q2" required placeholder="Tools, steps, and an example."></textarea>
+
+      <label for="q3">3) Describe a time when a campaign underperformed. What did you learn and what changes did you implement? *</label>
+      <textarea id="q3" name="q3" required placeholder="Explain the issue, actions taken, and the result."></textarea>
+
+      <label for="q4">4) Which digital channels do you consider highest priority for a B2C brand today and why?</label>
+      <textarea id="q4" name="q4" placeholder="E.g., social, search, email — justify your choices."></textarea>
+
+      <label for="q5">5) How do you measure ROI for branding vs performance marketing? Mention key metrics you track. *</label>
+      <textarea id="q5" name="q5" required placeholder="List metrics and how you interpret them."></textarea>
+
+      <label for="cv">Upload your CV (PDF, DOC, DOCX) *</label>
+      <input id="cv" name="cv" type="file" accept=".pdf,.doc,.docx" required />
+
+      <p class="note">By submitting this form, you consent to Oceanic Marketing storing and processing your submitted information for recruitment purposes.</p>
+
+      <div class="actions">
+        <button type="submit">Submit application</button>
+        <button type="button" class="secondary" id="downloadBtn">Save a local copy (JSON)</button>
+        <div id="status" class="success" role="status">Thanks! Your form has been submitted.</div>
+      </div>
+    </form>
+
+    <p class="small" style="margin-top:12px">If you don't have a Formspree endpoint yet, sign up at <span style="font-weight:700">formspree.io</span>, create a form, and replace the <code>action</code> attribute value in the HTML with your generated URL. Alternatively host this file on GitHub Pages/Netlify and connect a server endpoint to receive file uploads.</p>
+  </div>
+
+  <script>
+    // Client-side behavior: show success message when form is submitted (this doesn't replace server handling)
+    const form = document.getElementById('interviewForm');
+    const status = document.getElementById('status');
+    form.addEventListener('submit', (e) => {
+      // Let the browser perform normal submission to server (Formspree or your endpoint).
+      // But show a friendly message immediately.
+      status.style.display = 'block';
+      status.textContent = 'Submitting...';
+      // If using Formspree, the page will redirect or show success depending on their settings.
+      // Keep the message for 3s then update.
+      setTimeout(() => {
+        status.textContent = 'Thanks! Your application was submitted to Oceanic Marketing.';
+      }, 1500);
+    });
+
+    // Save a local JSON copy of the responses (for candidate to keep)
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      const formData = new FormData(form);
+      const obj = {};
+      for (const [key, value] of formData.entries()) {
+        if (key === 'cv') {
+          obj[key] = value && value.name ? value.name : '';
+        } else {
+          obj[key] = value;
+        }
+      }
+      const blob = new Blob([JSON.stringify(obj, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (formData.get('fullName') || 'application') + '_oceanic_marketing.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
